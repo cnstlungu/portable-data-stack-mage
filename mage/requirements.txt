@@ -1,6 +1,7 @@
-# mageai:0.9.79 ships dbt-core 1.8.7 / dbt-duckdb 1.8.4. The shared model nests
-# generic test arguments under `arguments:`, which dbt only understands from
-# 1.10, and 1.10 is itself deprecated as of the dbt v2 release.
+# mageai:0.9.81 ships dbt-core 1.10.20 / dbt-duckdb 1.10.1. That is new enough
+# for the shared model, which nests generic test arguments under `arguments:`
+# (dbt understands that from 1.10), but 1.10 is deprecated as of the dbt v2
+# release, so the image's dbt is replaced with the 1.12 the other stacks run.
 #
 # Mage runs dbt in-process through dbt's Python API (dbtRunner, see
 # mage_ai/data_preparation/models/block/dbt/dbt_cli.py), not as a subprocess, so
@@ -17,8 +18,8 @@
 # one must be at least as new as this one: no older duckdb opens a file a newer
 # one created. This can move up to Superset's pin, never past it.
 # It stays on 1.5 while Superset is on 2.0, because duckdb 2.0 needs Python
-# 3.11+ and the mageai image is Python 3.10.
+# 3.11+ and the mageai image this stack uses (see mage/Dockerfile) is 3.10.
 dbt-core==1.12.6
-dbt-duckdb==1.11.0
+dbt-duckdb==1.11.1
 duckdb==1.5.6
 typer==0.19.2
