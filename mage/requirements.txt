@@ -17,9 +17,9 @@
 # postcard-company-datamart, at the DATAMART_REF in docker-compose.yml. That
 # one must be at least as new as this one: no older duckdb opens a file a newer
 # one created. This can move up to Superset's pin, never past it.
-# It stays on 1.5 while Superset is on 2.0, because duckdb 2.0 needs Python
-# 3.11+ and the mageai image this stack uses (see mage/Dockerfile) is 3.10.
+# With mageai:0.9.81 on Python 3.12 (see mage/Dockerfile), duckdb matches
+# Superset on 2.0.0.
 dbt-core==1.12.6
 dbt-duckdb==1.11.1
-duckdb==1.5.6
+duckdb==2.0.0
 typer==0.19.2
