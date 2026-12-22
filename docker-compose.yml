@@ -4,7 +4,7 @@ services:
   # To build from another branch or tag: DATAMART_REF=main docker compose build
   generator:
     build:
-      context: https://github.com/cnstlungu/postcard-company-datamart.git#${DATAMART_REF:-v1.6.1}:generator
+      context: https://github.com/cnstlungu/postcard-company-datamart.git#${DATAMART_REF:-v1.6.2}:generator
     volumes:
       - ./shared:/shared
     environment:
@@ -15,13 +15,11 @@ services:
   # project, so edits you make there survive restarts.
   dbt:
     build:
-      context: https://github.com/cnstlungu/postcard-company-datamart.git#${DATAMART_REF:-v1.6.1}:postcard_company
+      context: https://github.com/cnstlungu/postcard-company-datamart.git#${DATAMART_REF:-v1.6.2}:postcard_company
     volumes:
       - ./dbt/postcard_company:/datamart/postcard_company
   magic:
-    # Run with umask 000 so DuckDB files created by Mage (as root) remain
-    # writable by Superset (uid 1000) without needing a pre-created stub file.
-    command: ["sh", "-c", "umask 000 && exec mage start ."]
+    command: mage start .
     build:
       context: .
       dockerfile: ./mage/Dockerfile
@@ -42,18 +40,9 @@ services:
         condition: service_completed_successfully
       dbt:
         condition: service_completed_successfully
-  # Superset runs as uid 1000 and opens the DuckDB warehouse read-write, but the
-  # bind-mounted file belongs to whoever created it on the host. Relax the mode
-  # here so the stack works regardless of the host user's uid.
-  init-db-permissions:
-    image: busybox:1.38.0
-    command: sh -c "chmod -R a+rwX /shared/db"
-    volumes:
-      - ./shared:/shared
-
   superset:
     build:
-      context: https://github.com/cnstlungu/postcard-company-datamart.git#${DATAMART_REF:-v1.6.1}:superset
+      context: https://github.com/cnstlungu/postcard-company-datamart.git#${DATAMART_REF:-v1.6.2}:superset
     environment:
       # Read by the datamart's superset/entrypoint.sh at container start. These were
       # build args until it turned out `docker history` shows them.
@@ -63,9 +52,7 @@ services:
     ports:
       - "127.0.0.1:8088:8088"
     volumes:
-      - ./shared/db:/app/superset_home/db
+      - ./shared/db:/app/superset_home/db:ro
     depends_on:
       magic:
         condition: service_started
-      init-db-permissions:
-        condition: service_completed_successfully
