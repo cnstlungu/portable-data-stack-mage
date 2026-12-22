@@ -38,15 +38,11 @@ Implementations with different tools, not using the dbt-core model:
    openssl rand -base64 42
    ```
 
-2. Rename `shared/db/datamart.duckdb.example` to `shared/db/datamart.duckdb` or init an empty database file there with that name.
-
-3. With **Docker engine** installed, change directory to the root folder of the project (also the one that contains docker-compose.yml) and run
+2. With **Docker engine** installed, change directory to the root folder of the project (also the one that contains `docker-compose.yml`) and run
 
     `docker compose up --build`
 
-4. Once the Docker suite has finished loading, open up [Mage](http://localhost:6789/pipelines?_limit=30) , click on the pipeline `grateful flower` and create a `Run@once` trigger.
-
-Default credentials for mage: Email `admin@admin.com` Password `admin`.
+3. Once the Docker suite has finished loading, open up [Mage](http://localhost:6789/pipelines?_limit=30), click on the pipeline `grateful flower`, and create a `Run@once` trigger. (Authentication is disabled in this local demo setup, so no Mage login is required.)
 
 ![Pipelines](resources/pipelines_overview.png "Pipelines")
 
@@ -54,31 +50,30 @@ Default credentials for mage: Email `admin@admin.com` Password `admin`.
 
 ![Done Running](resources/done_running.png "Done Running")
 
-5. When the actions have completed, you can open the [Superset interface](http://localhost:8088)
+4. When the pipeline completes, `shared/db/datamart.duckdb` is populated and you can open the [Superset interface](http://localhost:8088).
 
 
 ### Demo Credentials
 
 Demo credentials are set in the .env file mentioned above. 
 
-### Ports exposed locally
+### Ports exposed locally (bound to `127.0.0.1`)
 * Mage: 6789
 * Superset: 8088
 
-Generated Parquet are saved in the **shared/parquet** folder.
+Generated Parquet files are saved in the **shared/parquet** folder.
 
 The data is fictional and automatically generated. Any similarities with existing persons, entities, products or businesses are purely coincidental.
 
 ### General flow
 
-1. Generate test data - Parquet files - using Python (generator)
-2. Import data from parquet files to staging area in the Data Warehouse (DuckDB), orchestrated by Mage
-3. Model data, build fact and dimension tables, load the Data Warehouse using dbt
-    - installs dbt dependencies
-    - seeds the database with static data (e.g. geography)
-    - runs the model
-    - tests the model
-4. Analyze and visually explore the data using Superset or directly query the Data Warehouse database instance
+1. Generate test data as Parquet files using Python (`generator`)
+2. Orchestrate the dbt pipeline (`grateful_flower`) in Mage, running dbt blocks directly against the Parquet files via DuckDB (`dbt-duckdb`):
+    - `dbt deps`: installs dbt packages
+    - `dbt seed`: seeds the DuckDB warehouse with static data (e.g. geography)
+    - `dbt run`: reads Parquet sources into staging and builds the fact and dimension tables in `shared/db/datamart.duckdb`
+    - `dbt test`: runs data quality tests against the built models
+3. Analyze and visually explore the data using Superset or directly query `shared/db/datamart.duckdb`
 
 For superset, the default credentials are set in the .env file: user = admin, password = admin
 
