@@ -20,8 +20,6 @@ services:
       - ./dbt/postcard_company:/datamart/postcard_company
   magic:
     command: mage start .
-    env_file:
-      - .env
     build:
       context: .
       dockerfile: ./mage/Dockerfile
@@ -29,7 +27,7 @@ services:
       USER_CODE_PATH: /home/src/
       DUCKDB_FILE_PATH: /shared/db/datamart.duckdb
       INPUT_FILES_PATH: /shared/parquet
-      ENV: ${ENV}
+      ENV: ${ENV:-dev}
     ports:
       - 6789:6789
     volumes:
